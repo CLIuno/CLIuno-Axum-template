@@ -33,7 +33,7 @@ curl -X POST localhost:3000/api/v1/auth/login -H 'Content-Type: application/json
 | ------------------------------------------ | --------------------------- | ----------------------------------------------- |
 | `PORT`                                     | `3000`                      | HTTP port                                       |
 | `DATABASE_URL`                             | `sqlite://cliuno.db`        | SQLite database (created if missing)            |
-| `JWT_SECRET_KEY` / `REFRESH_JWT_SECRET_KEY` | development secrets         | HS256 secrets for access / refresh tokens       |
+| `JWT_SECRET_KEY` / `REFRESH_JWT_SECRET_KEY` | random on every start       | HS256 secrets for access / refresh tokens       |
 | `ACCESS_TOKEN_TTL` / `REFRESH_TOKEN_TTL`   | `3600` / `604800`           | token lifetimes (seconds)                       |
 | `BCRYPT_COST`                              | `10`                        | password hashing cost                           |
 | `PUBLIC_BASE_URL`                          | request `Host`              | origin used in upload URLs                      |

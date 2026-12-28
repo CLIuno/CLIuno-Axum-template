@@ -3,8 +3,7 @@
 use std::env;
 use std::path::PathBuf;
 
-const DEV_JWT_SECRET: &str = "cliuno-axum-development-secret-change-me";
-const DEV_REFRESH_SECRET: &str = "cliuno-axum-development-refresh-secret-change-me";
+use uuid::Uuid;
 
 #[derive(Debug, Clone)]
 pub struct Config {
@@ -48,6 +47,15 @@ fn var(key: &str) -> Option<String> {
     env::var(key).ok().filter(|value| !value.trim().is_empty())
 }
 
+/// A signing secret. Random per process when unset, so there is no public default to
+/// sign tokens with.
+fn secret(key: &str) -> String {
+    var(key).unwrap_or_else(|| {
+        tracing::warn!("{key} is not set; using a random one until restart");
+        format!("{}{}", Uuid::new_v4().simple(), Uuid::new_v4().simple())
+    })
+}
+
 fn parsed<T: std::str::FromStr>(key: &str, default: T) -> T {
     var(key)
         .and_then(|value| value.parse().ok())
@@ -56,16 +64,11 @@ fn parsed<T: std::str::FromStr>(key: &str, default: T) -> T {
 
 impl Config {
     pub fn from_env() -> Self {
-        let jwt_secret = var("JWT_SECRET_KEY").unwrap_or_else(|| {
-            tracing::warn!("JWT_SECRET_KEY is not set; using the development secret");
-            DEV_JWT_SECRET.to_owned()
-        });
         Self {
             port: parsed("PORT", 3000),
             database_url: var("DATABASE_URL").unwrap_or_else(|| "sqlite://cliuno.db".to_owned()),
-            refresh_jwt_secret: var("REFRESH_JWT_SECRET_KEY")
-                .unwrap_or_else(|| DEV_REFRESH_SECRET.to_owned()),
-            jwt_secret,
+            jwt_secret: secret("JWT_SECRET_KEY"),
+            refresh_jwt_secret: secret("REFRESH_JWT_SECRET_KEY"),
             access_token_ttl: parsed("ACCESS_TOKEN_TTL", 60 * 60),
             refresh_token_ttl: parsed("REFRESH_TOKEN_TTL", 7 * 24 * 60 * 60),
             bcrypt_cost: parsed("BCRYPT_COST", 10).clamp(4, 31),
